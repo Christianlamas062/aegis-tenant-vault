@@ -1,0 +1,47 @@
+tenants:
+  - tenant_id: tenant-alpha
+    status: ACTIVE
+    backend: local
+    mount_point: secret
+    allowed_secret_patterns:
+      - "db_*"
+      - "crm_*"
+      - "stripe_*"
+    default_lease_ttl_sec: 120
+    max_lease_uses: 1
+    require_high_biba: true
+
+  - tenant_id: tenant-beta
+    status: ACTIVE
+    backend: hashicorp
+    vault_namespace: ns-beta
+    mount_point: secret
+    allowed_secret_patterns:
+      - "prod_*"
+      - "erp_*"
+    default_lease_ttl_sec: 90
+    max_lease_uses: 1
+    require_high_biba: true
+
+  - tenant_id: tenant-gamma
+    status: ACTIVE
+    backend: aws
+    aws_region: us-east-1
+    allowed_secret_patterns:
+      - "aws_*"
+      - "billing_*"
+    default_lease_ttl_sec: 120
+    max_lease_uses: 2
+    require_high_biba: true
+
+  - tenant_id: tenant-local-dev
+    status: ACTIVE
+    backend: local
+    mount_point: secret
+    allowed_secret_patterns:
+      - "dev_*"
+      - "local_*"
+      - "api_*"
+    default_lease_ttl_sec: 120
+    max_lease_uses: 1
+    require_high_biba: true

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aegis-tenant-vault"
+version = "0.1.0"
+description = "Zero-Trust Multi-Tenant Isolation & Corporate Secret Vault Broker with Ed25519 Context Auth, Monotonic Biba Ratchet, Envelope Crypto-Shredding, Memory Redactor, and SQLite WAL Ledger."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi",
+    "pydantic>=2.0",
+    "pyyaml",
+    "httpx",
+    "cryptography",
+    "uvicorn",
+    "mcp",
+    "pytest",
+]
+
+[project.scripts]
+aegis-tenant-vault-api = "aegis_tenant_vault.api:main"
+aegis-tenant-vault-mcp = "aegis_tenant_vault.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aegis_tenant_vault"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
