@@ -44,3 +44,17 @@ aegis-tenant-vault-api --host 127.0.0.1 --port 8090
 - `POST /v1/secrets/scrub` — Redacts plaintext/Base64/URL-encoded leaks
 - `POST /v1/tenants/{tenant_id}/suspend` — Atomic kill-switch + optional `crypto_shred=True` + HMAC-SHA256 receipt
 - `GET /v1/audit/{trace_id}` — Telemetry + leases + Biba watermark audit receipt (zero plaintext secrets)
+
+---
+
+## Cross-Runtime Interoperability (RFC 8785 JCS + Ed25519)
+
+Python ↔ TypeScript byte-for-byte interoperability for causal handoffs is verified between `aegis-tenant-vault` and **BoundaryAttest**:
+
+- **Python Fixture & Reference Verifier:** [`tests/test_cross_runtime_handoff_jcs.py`](tests/test_cross_runtime_handoff_jcs.py)
+- **TypeScript Verifier Harness (BoundaryAttest):** [cullenmeyers/BoundaryAttest — `examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22))
+
+### Verified Cross-Runtime Invariants
+- **Strict RFC 8785 JCS Canonicalization (`canonicalize_jcs`):** Lexicographic key sorting by UTF-16 code units, zero-whitespace `,`/`:` separators, and explicit rejection of `float`, `NaN`, and `Infinity`.
+- **Chained SHA-256 Digests:** Cryptographic binding across `outbound_request` → `downstream_receipt` → `host_forensic_bundle` (`request_digest`, `attempt_id`, `downstream_receipt_digest`).
+- **Role-Bound Ed25519 Keys & Role-Swap Rejection:** Independent Ed25519 keys per signer role (`host_vault_broker` vs `downstream_mcp_executor`) with deterministic bidirectional rejection (`SignerRoleMismatchError`) if a valid signature from one role is presented to the other role's verifier.

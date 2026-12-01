@@ -1,4 +1,8 @@
-"""Offline RFC 8785 (JCS) + Ed25519 cross-runtime causal handoff interoperability tests."""
+"""Offline RFC 8785 (JCS) + Ed25519 cross-runtime causal handoff interoperability tests.
+
+Reciprocal TypeScript verifier harness in BoundaryAttest:
+https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1 (PR #22)
+"""
 
 from __future__ import annotations
 
