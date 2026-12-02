@@ -14,7 +14,7 @@ This integration is strictly a **wire-format and verification reference contract
   - Executes host-side dispatch via `HostSecretExecutor`, performs RAM-backed response scrubbing (`SecretRedactor`), and seals `host_forensic_bundle`.
 - **BoundaryAttest owns external cross-boundary verification and portable attestation:**
   - Independently verifies native Aegis envelopes using canonical **RFC 8785 (JCS)** + **Ed25519** role-bound keys without translating Aegis payloads or requiring access to Aegis secrets, vault databases, or internal control planes.
-  - Reference TypeScript verifier: [`cullenmeyers/BoundaryAttest — examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22)).
+  - Reference TypeScript verifier: [`cullenmeyers/BoundaryAttest — examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22), [PR #23](https://github.com/cullenmeyers/BoundaryAttest/pull/23) — verifies Aegis-native adapter-layer invariants: `issued_at <= executed_at <= sealed_at` and `COMMIT_VERIFIED` requiring `biba_watermarked_low: false`).
   - Reference Python implementation and offline runner in this repository: [`src/aegis_tenant_vault/jcs_interop.py`](../src/aegis_tenant_vault/jcs_interop.py) and [`scripts/interop_reference_flow.py`](../scripts/interop_reference_flow.py).
 
 ---

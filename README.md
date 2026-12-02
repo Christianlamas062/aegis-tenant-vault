@@ -55,9 +55,10 @@ Python ↔ TypeScript byte-for-byte interoperability for causal handoffs is veri
 - **Offline 3-Scenario Reference Runner:** [`scripts/interop_reference_flow.py`](scripts/interop_reference_flow.py) (`python scripts/interop_reference_flow.py`)
 - **Shared JCS/Ed25519 Primitives:** [`src/aegis_tenant_vault/jcs_interop.py`](src/aegis_tenant_vault/jcs_interop.py)
 - **Python Fixture & Interop Suite:** [`tests/test_cross_runtime_handoff_jcs.py`](tests/test_cross_runtime_handoff_jcs.py)
-- **TypeScript Verifier Harness (BoundaryAttest):** [cullenmeyers/BoundaryAttest — `examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22))
+- **TypeScript Verifier Harness (BoundaryAttest):** [cullenmeyers/BoundaryAttest — `examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22), [PR #23](https://github.com/cullenmeyers/BoundaryAttest/pull/23) — verifies Aegis-native adapter-layer invariants: `issued_at <= executed_at <= sealed_at` and `COMMIT_VERIFIED` requiring `biba_watermarked_low: false`)
 
 ### Verified Cross-Runtime Invariants
 - **Strict RFC 8785 JCS Canonicalization (`canonicalize_jcs`):** Lexicographic key sorting by UTF-16 code units, zero-whitespace `,`/`:` separators, and explicit rejection of `float`, `NaN`, and `Infinity`.
 - **Chained SHA-256 Digests:** Cryptographic binding across `outbound_request` → `downstream_receipt` → `host_forensic_bundle` (`request_digest`, `attempt_id`, `downstream_receipt_digest`).
 - **Role-Bound Ed25519 Keys & Role-Swap Rejection:** Independent Ed25519 keys per signer role (`host_vault_broker` vs `downstream_mcp_executor`) with deterministic bidirectional rejection (`SignerRoleMismatchError`) if a valid signature from one role is presented to the other role's verifier.
+- **Adapter-Layer Causal & Biba Policy Invariants (BoundaryAttest PR #23):** Enforces monotonic timestamps (`issued_at <= executed_at <= sealed_at`) and requires `biba_watermarked_low: false` for `COMMIT_VERIFIED`.
