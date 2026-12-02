@@ -37,10 +37,10 @@ from aegis_tenant_vault.jcs_interop import (  # noqa: E402
 )
 
 UNRESOLVED_OUT_OF_SCOPE: list[str] = [
-    "Semantic or business-logic truth of external MCP tool responses (beyond integrity and scrubbing).",
-    "Out-of-band PKI identity binding proving which legal entity or cluster owns a public key.",
-    "Remote host OS, hypervisor, or kernel integrity of either Python host or TypeScript worker.",
-    "Post-response retention, side-channel leakage, or downstream forwarding inside third-party APIs.",
+    "Internal semantic correctness of the external MCP server or third-party service.",
+    "Side channels, secondary retention, or exfiltration outside the monitored boundary.",
+    "Out-of-band PKI identity binding proving which legal organization owns a public key.",
+    "Physical, OS, hypervisor, or root compromise of the host or worker runtime.",
 ]
 
 
@@ -132,8 +132,11 @@ def run_happy_path() -> dict[str, Any]:
         },
         {
             "step": 5,
-            "actor": "BoundaryAttest Cross-Boundary Verifier",
-            "action": "Verify RFC 8785 JCS digests, independent role Ed25519 signatures, and causal chain.",
+            "actor": "Independent Verifiers (Aegis Python + BoundaryAttest TS)",
+            "action": (
+                "Independently verify the same native vector (RFC 8785 JCS digests, role-bound "
+                "Ed25519 keys, timestamps, Biba invariants) with zero runtime calls between Python and TS."
+            ),
             "evidence": {
                 "canon": "RFC8785-JCS",
                 "alg": "Ed25519",
@@ -142,8 +145,11 @@ def run_happy_path() -> dict[str, Any]:
         },
         {
             "step": 6,
-            "actor": "Verifier Output Split",
-            "action": "Emit strict boundary separating actor-proved claims vs. unresolved/out-of-scope items.",
+            "actor": "3-Tier Verification Output",
+            "action": (
+                "Emit explicit split: cryptographically_verified_facts, signed_actor_claims, "
+                "and unresolved_out_of_scope."
+            ),
             "evidence": {
                 "status": "VERIFIED",
             },
@@ -155,23 +161,33 @@ def run_happy_path() -> dict[str, Any]:
         "status": "VERIFIED",
         "steps": steps,
         "digests": verified,
-        "proved": {
-            "aegis_host_authority": (
-                "Host authorized clean trace (biba_integrity=HIGH), issued single-use opaque lease "
-                f"{lease_handle['lease_id']}, verified clean Biba watermark (false), and sealed "
-                "host_forensic_bundle under host_vault_broker key."
+        "cryptographically_verified_facts": [
+            "Canonical RFC 8785 (JCS) byte serialization with UTF-16 key ordering and no float/NaN/Infinity.",
+            (
+                "Chained SHA-256 digests: "
+                f"request_digest={verified['request_digest']}, "
+                f"downstream_receipt_digest={verified['downstream_receipt_digest']}, "
+                f"host_forensic_bundle_digest={verified['host_forensic_bundle_digest']}."
             ),
+            (
+                f"Causal linkage across attempt_id={req['attempt_id']}, trace_id={req['trace_id']}, "
+                f"and tenant_id={req['tenant_id']}."
+            ),
+            "Valid Ed25519 signatures under independent role keys (host_vault_broker vs downstream_mcp_executor).",
+            "Monotonic timestamps (issued_at_unix <= executed_at_unix <= sealed_at_unix) and Biba payload consistency (biba_watermarked_low=False for COMMIT_VERIFIED).",
+        ],
+        "signed_actor_claims": {
             "downstream_mcp_executor": (
-                "Downstream worker signed downstream_receipt under independent downstream_mcp_executor "
-                "key bound to exact attempt_id, trace_id, tenant_id, and request_digest."
+                "Expected downstream_mcp_executor key signed downstream_receipt bound to this "
+                "attempt_id/request_digest (does not independently prove internal external service semantics)."
             ),
-            "cross_boundary_verifier": (
-                "Verified byte-exact RFC 8785 JCS canonicalization, independent role-bound Ed25519 "
-                "signatures, monotonic timestamps (issued <= executed <= sealed), and causal link "
-                "host_forensic_bundle -> downstream_receipt -> outbound_request."
+            "host_vault_broker": (
+                f"Expected host_vault_broker key signed host_forensic_bundle reporting single-use lease "
+                f"{lease_handle['lease_id']}, scrubbing (redactions=0), and clean Biba state "
+                "(objective runtime truth still relies on the host trust assumption)."
             ),
         },
-        "unresolved": list(UNRESOLVED_OUT_OF_SCOPE),
+        "unresolved_out_of_scope": list(UNRESOLVED_OUT_OF_SCOPE),
     }
 
 
@@ -220,13 +236,13 @@ def run_negative_role_swap() -> dict[str, Any]:
             "host_key_claiming_downstream_role": spoofed_role_check,
             "valid_host_bundle_submitted_as_downstream": cross_role_bundle_check,
         },
-        "proved": {
-            "cross_boundary_verifier": (
-                "Both role-swap vectors fail deterministically with SignerRoleMismatchError: "
-                "host_vault_broker key cannot forge or substitute for downstream_mcp_executor."
-            ),
+        "cryptographically_verified_facts": [
+            "Both role-swap vectors fail deterministically with SignerRoleMismatchError: host_vault_broker key cannot forge or substitute for downstream_mcp_executor."
+        ],
+        "signed_actor_claims": {
+            "cross_boundary_verifier": "Role-separation policy rejected mismatched signer_role / expected public key."
         },
-        "unresolved": list(UNRESOLVED_OUT_OF_SCOPE),
+        "unresolved_out_of_scope": list(UNRESOLVED_OUT_OF_SCOPE),
     }
 
 
@@ -315,13 +331,16 @@ def run_negative_biba_or_digest_mismatch() -> dict[str, Any]:
             "biba_watermarked_low_commit_verified": biba_watermark_check,
             "outbound_trace_biba_low_commit_verified": biba_low_trace_check,
         },
-        "proved": {
-            "cross_boundary_verifier": (
-                "Broken downstream_receipt_digest linkage fails with ReceiptVerificationError, and "
-                "COMMIT_VERIFIED on a LOW/watermarked Biba trace fails with BibaPolicyViolationError."
-            ),
+        "cryptographically_verified_facts": [
+            "Broken downstream_receipt_digest linkage fails with ReceiptVerificationError; COMMIT_VERIFIED on biba_watermarked_low=True or outbound biba_integrity=LOW fails with BibaPolicyViolationError."
+        ],
+        "signed_actor_claims": {
+            "aegis_host_policy": (
+                "BoundaryAttest PR #23 checks biba_watermarked_low=False + timestamp monotonicity; "
+                "Aegis additionally enforces outbound biba_integrity=HIGH before allowing COMMIT_VERIFIED."
+            )
         },
-        "unresolved": list(UNRESOLVED_OUT_OF_SCOPE),
+        "unresolved_out_of_scope": list(UNRESOLVED_OUT_OF_SCOPE),
     }
 
 
@@ -349,11 +368,14 @@ def _format_text_report(results: dict[str, Any]) -> str:
                 lines.append(
                     f"  - {check_name}: {check['outcome']} ({check['error_type']}: {check['reason']})"
                 )
-        lines.append("  Proved:")
-        for actor, desc in data["proved"].items():
+        lines.append("  Cryptographically Verified Facts:")
+        for fact in data["cryptographically_verified_facts"]:
+            lines.append(f"    * {fact}")
+        lines.append("  Signed Actor Claims (Trust-Assumption Dependent):")
+        for actor, desc in data["signed_actor_claims"].items():
             lines.append(f"    * {actor}: {desc}")
-        lines.append("  Unresolved / Out-of-Scope:")
-        for item in data["unresolved"]:
+        lines.append("  Unresolved / Out of Scope:")
+        for item in data["unresolved_out_of_scope"]:
             lines.append(f"    * {item}")
     return "\n".join(lines)
 

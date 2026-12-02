@@ -49,13 +49,13 @@ aegis-tenant-vault-api --host 127.0.0.1 --port 8090
 
 ## Cross-Runtime Interoperability (RFC 8785 JCS + Ed25519)
 
-Python ↔ TypeScript byte-for-byte interoperability for causal handoffs is verified between `aegis-tenant-vault` and **BoundaryAttest** (zero runtime coupling):
+Python ↔ TypeScript byte-for-byte interoperability for causal handoffs is independently verified without runtime coupling by Aegis's Python verifier and **BoundaryAttest**'s TypeScript harness (evaluating the same native vector under the 3-tier verification model: Cryptographically Verified Facts, Signed Actor Claims, and Unresolved / Out of Scope):
 
-- **Reference Architecture & Sequence Guide:** [`docs/interop-boundaryattest.md`](docs/interop-boundaryattest.md)
+- **Reference Architecture & 3-Tier Guide:** [`docs/interop-boundaryattest.md`](docs/interop-boundaryattest.md)
 - **Offline 3-Scenario Reference Runner:** [`scripts/interop_reference_flow.py`](scripts/interop_reference_flow.py) (`python scripts/interop_reference_flow.py`)
 - **Shared JCS/Ed25519 Primitives:** [`src/aegis_tenant_vault/jcs_interop.py`](src/aegis_tenant_vault/jcs_interop.py)
 - **Python Fixture & Interop Suite:** [`tests/test_cross_runtime_handoff_jcs.py`](tests/test_cross_runtime_handoff_jcs.py)
-- **TypeScript Verifier Harness (BoundaryAttest):** [cullenmeyers/BoundaryAttest — `examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22), [PR #23](https://github.com/cullenmeyers/BoundaryAttest/pull/23) — verifies Aegis-native adapter-layer invariants: `issued_at <= executed_at <= sealed_at` and `COMMIT_VERIFIED` requiring `biba_watermarked_low: false`)
+- **TypeScript Verifier Harness (BoundaryAttest):** [cullenmeyers/BoundaryAttest — `examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22), [PR #23](https://github.com/cullenmeyers/BoundaryAttest/pull/23) — verifies Aegis-native adapter-layer invariants: `issued_at <= executed_at <= sealed_at` and `COMMIT_VERIFIED` requiring `biba_watermarked_low: false`; outbound `biba_integrity == "LOW"` check remains an Aegis-side host invariant)
 
 ### Verified Cross-Runtime Invariants
 - **Strict RFC 8785 JCS Canonicalization (`canonicalize_jcs`):** Lexicographic key sorting by UTF-16 code units, zero-whitespace `,`/`:` separators, and explicit rejection of `float`, `NaN`, and `Infinity`.

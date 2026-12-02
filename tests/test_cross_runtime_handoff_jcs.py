@@ -250,12 +250,12 @@ def test_interop_reference_flow_script_executes_all_three_scenarios() -> None:
     happy = scenarios["happy_path"]
     assert happy["status"] == "VERIFIED"
     assert [s["step"] for s in happy["steps"]] == [1, 2, 3, 4, 5, 6]
-    assert set(happy["proved"].keys()) == {
-        "aegis_host_authority",
+    assert len(happy["cryptographically_verified_facts"]) >= 5
+    assert set(happy["signed_actor_claims"].keys()) == {
         "downstream_mcp_executor",
-        "cross_boundary_verifier",
+        "host_vault_broker",
     }
-    assert len(happy["unresolved"]) >= 4
+    assert len(happy["unresolved_out_of_scope"]) >= 4
 
     role_swap = scenarios["negative_role_swap"]
     assert role_swap["status"] == "REJECTED_AS_EXPECTED"
@@ -293,4 +293,6 @@ def test_interop_reference_flow_script_executes_all_three_scenarios() -> None:
     assert "[happy_path] status=VERIFIED" in text_proc.stdout
     assert "[negative_role_swap] status=REJECTED_AS_EXPECTED" in text_proc.stdout
     assert "[negative_biba_or_digest_mismatch] status=REJECTED_AS_EXPECTED" in text_proc.stdout
-    assert "Unresolved / Out-of-Scope:" in text_proc.stdout
+    assert "Cryptographically Verified Facts:" in text_proc.stdout
+    assert "Signed Actor Claims (Trust-Assumption Dependent):" in text_proc.stdout
+    assert "Unresolved / Out of Scope:" in text_proc.stdout
