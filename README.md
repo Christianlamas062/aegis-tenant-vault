@@ -49,9 +49,12 @@ aegis-tenant-vault-api --host 127.0.0.1 --port 8090
 
 ## Cross-Runtime Interoperability (RFC 8785 JCS + Ed25519)
 
-Python ↔ TypeScript byte-for-byte interoperability for causal handoffs is verified between `aegis-tenant-vault` and **BoundaryAttest**:
+Python ↔ TypeScript byte-for-byte interoperability for causal handoffs is verified between `aegis-tenant-vault` and **BoundaryAttest** (zero runtime coupling):
 
-- **Python Fixture & Reference Verifier:** [`tests/test_cross_runtime_handoff_jcs.py`](tests/test_cross_runtime_handoff_jcs.py)
+- **Reference Architecture & Sequence Guide:** [`docs/interop-boundaryattest.md`](docs/interop-boundaryattest.md)
+- **Offline 3-Scenario Reference Runner:** [`scripts/interop_reference_flow.py`](scripts/interop_reference_flow.py) (`python scripts/interop_reference_flow.py`)
+- **Shared JCS/Ed25519 Primitives:** [`src/aegis_tenant_vault/jcs_interop.py`](src/aegis_tenant_vault/jcs_interop.py)
+- **Python Fixture & Interop Suite:** [`tests/test_cross_runtime_handoff_jcs.py`](tests/test_cross_runtime_handoff_jcs.py)
 - **TypeScript Verifier Harness (BoundaryAttest):** [cullenmeyers/BoundaryAttest — `examples/aegis-native-interop-v0.1`](https://github.com/cullenmeyers/BoundaryAttest/tree/main/examples/aegis-native-interop-v0.1) ([PR #22](https://github.com/cullenmeyers/BoundaryAttest/pull/22))
 
 ### Verified Cross-Runtime Invariants
